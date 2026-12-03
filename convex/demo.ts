@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 import type { Id } from './_generated/dataModel';
 import { internalMutation, type MutationCtx } from './_generated/server';
 import { PLATFORM_ADMIN_EMAIL, ensureOrganization, seedOrgMember } from './testing/e2e';
+import { bootstrapPlatformAdmin } from './lib/auth';
 import { findControlledSubstance } from './lib/controlledSubstances';
 import { URGENCY_RANK, type RequestStatus, type Urgency } from './lib/medicationOptions';
 import { ensureUserByEmail } from './lib/users';
@@ -455,6 +456,7 @@ export const seedHospitals = internalMutation({
       PLATFORM_ADMIN_EMAIL,
       'Platform Admin'
     );
+    await bootstrapPlatformAdmin(ctx, platformUser._id);
 
     const result = [];
     for (const hospital of DEMO_HOSPITALS) {
