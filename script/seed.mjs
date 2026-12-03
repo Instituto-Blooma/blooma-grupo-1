@@ -19,6 +19,13 @@ export function seedDevFixtures() {
       logLabel: 'Seeding dev admin user...',
     }
   );
+  runConvexFunction(
+    'demo:seedHospitals',
+    {},
+    {
+      logLabel: 'Seeding demo hospitals (sectors, beds, medication requests)...',
+    }
+  );
 }
 
 async function main() {

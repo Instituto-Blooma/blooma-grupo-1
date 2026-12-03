@@ -2,7 +2,6 @@ import { Link, useNavigate, useParams } from '@tanstack/react-router';
 import { AcceptInvitation, useAcceptInvitation } from '@djpanda/convex-tenants/react';
 import { Authenticated, Unauthenticated, useConvexAuth } from 'convex/react';
 import { AuthForm } from '@/components/auth-form';
-import { BloomaDotField } from '@/components/blooma-brand';
 import { Button } from '@/components/ui/button';
 import { api } from '../../../convex/_generated/api';
 
@@ -43,10 +42,10 @@ function AcceptInvitationContent() {
         }}
       />
       <div className="text-sm text-muted-foreground" data-testid="accept-invitation-status">
-        {acceptState.isLoading ? 'Loading invitation...' : (acceptState.error ?? 'Ready')}
+        {acceptState.isLoading ? 'Carregando convite...' : (acceptState.error ?? 'Pronto')}
       </div>
       <Link to="/login">
-        <Button data-testid="button-go-to-login">Go to sign in</Button>
+        <Button data-testid="button-go-to-login">Ir para o login</Button>
       </Link>
     </div>
   );
@@ -57,7 +56,7 @@ export function AcceptInvitationPage() {
     <>
       <Unauthenticated>
         <div className="relative min-h-screen flex items-center justify-center overflow-hidden p-4">
-          <BloomaDotField />
+          <div className="mb-malha-pontos" aria-hidden="true" />
           <div className="relative z-10 w-full max-w-md space-y-6">
             <AcceptInvitationContent />
             <AuthForm />
