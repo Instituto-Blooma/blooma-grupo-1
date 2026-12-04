@@ -236,11 +236,18 @@ export const listTeams = query({
     if (!userId) {
       return guestPaginatedList<Team>(args.paginationOpts);
     }
-    await requireTenantMembership(ctx, userId, args.organizationId);
-    try {
-      await tenantsClient.requireOperation(ctx, userId, 'listTeams', orgScope(args.organizationId));
-    } catch {
-      return guestPaginatedList<Team>(args.paginationOpts);
+    if (!(await isActingAsPlatformAdmin(ctx))) {
+      await requireTenantMembership(ctx, userId, args.organizationId);
+      try {
+        await tenantsClient.requireOperation(
+          ctx,
+          userId,
+          'listTeams',
+          orgScope(args.organizationId)
+        );
+      } catch {
+        return guestPaginatedList<Team>(args.paginationOpts);
+      }
     }
     return await tenantsClient.listTeams(ctx, args.organizationId, {
       parentTeamId: args.parentTeamId,
@@ -273,10 +280,12 @@ export const listInvitations = query({
     if (!userId) {
       return guestPaginatedList<Invitation>(args.paginationOpts);
     }
-    await requireTenantMembership(ctx, userId, args.organizationId);
-    const canList = await tenantsClient.can(ctx, userId, 'invitations:list', args.organizationId);
-    if (!canList) {
-      return guestPaginatedList<Invitation>(args.paginationOpts);
+    if (!(await isActingAsPlatformAdmin(ctx))) {
+      await requireTenantMembership(ctx, userId, args.organizationId);
+      const canList = await tenantsClient.can(ctx, userId, 'invitations:list', args.organizationId);
+      if (!canList) {
+        return guestPaginatedList<Invitation>(args.paginationOpts);
+      }
     }
     return await tenantsClient.listInvitations(ctx, args.organizationId, {
       status: args.status,
@@ -294,6 +303,11 @@ export const checkPermission = query({
     const userId = await resolveActingUserId(ctx);
     if (!userId) {
       return GUEST_PERMISSION;
+    }
+    // The dashboard asks this as soon as a hospital is selected. A platform admin
+    // is not a member of every hospital, so membership must not reject the check.
+    if (await isActingAsPlatformAdmin(ctx)) {
+      return { allowed: true, reason: 'Allowed' };
     }
     await requireTenantMembership(ctx, userId, args.organizationId);
     const allowed = await tenantsClient.can(ctx, userId, args.permission, args.organizationId);
