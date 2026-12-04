@@ -6,7 +6,7 @@ import {
   type MutationCtx,
   type QueryCtx,
 } from './_generated/server';
-import { api } from './_generated/api';
+import { api, components } from './_generated/api';
 import {
   isPlatformAdmin,
   requirePlatformAdmin,
@@ -29,7 +29,7 @@ import {
   toUserId,
 } from './lib/onboarding';
 import { reassignAllOrgResources } from './lib/succession';
-import { tenantsClient } from './lib/tenantsClient';
+import { SEVEN_DAYS_MS, tenantsClient } from './lib/tenantsClient';
 import { ensureUserByEmail, findUsersByEmail, normalizeEmail } from './lib/users';
 import { parseOrThrow, provisionUserSchema } from './lib/forms';
 
@@ -60,6 +60,20 @@ async function ensureDraftInvitation(
   const existing = await getPendingInvitationForOrg(ctx, organizationId, email);
   if (existing) {
     return { invitationId: existing._id };
+  }
+
+  // inviteMember checks the hospital's own admin role. A platform admin is not a
+  // member of hospitals they did not create, so the invitation is written directly.
+  if (await isPlatformAdmin(ctx, actorId)) {
+    const created = await ctx.runMutation(components.tenants.invitations.inviteMember, {
+      userId: actorId,
+      organizationId,
+      inviteeIdentifier: email,
+      identifierType: 'email',
+      role,
+      expiresAt: Date.now() + SEVEN_DAYS_MS,
+    });
+    return { invitationId: created.invitationId };
   }
 
   const created = await tenantsClient.inviteMember(ctx, actorId, organizationId, email, role, {

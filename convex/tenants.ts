@@ -5,7 +5,8 @@ import { components } from './_generated/api';
 import type { Id } from './_generated/dataModel';
 import { query, type MutationCtx, type QueryCtx } from './_generated/server';
 import { authz, tenantsPermissionMap } from './authz';
-import { orgScope, resolveActingUserId } from './lib/auth';
+import { listEveryOrganization } from './lib/allOrganizations';
+import { isActingAsPlatformAdmin, orgScope, resolveActingUserId } from './lib/auth';
 import { GUEST_PERMISSION, guestPaginatedList } from './lib/guestQuery';
 import { afterInvitationResent } from './lib/invitations';
 import { checkSingleOrg, markUserInvited } from './lib/onboarding';
@@ -140,6 +141,15 @@ export const listOrganizations = query({
     if (!userId) {
       return [];
     }
+    // A platform admin is not a member of every hospital. Membership listing
+    // would hide hospitals that already exist in Convex.
+    if (await isActingAsPlatformAdmin(ctx)) {
+      return await listEveryOrganization(ctx, userId, {
+        status: args.status,
+        sortBy: args.sortBy,
+        sortOrder: args.sortOrder,
+      });
+    }
     const orgs = await tenantsClient.listOrganizations(ctx, userId, {
       sortBy: args.sortBy,
       sortOrder: args.sortOrder,
@@ -166,16 +176,18 @@ export const listMembers = query({
     if (!userId) {
       return guestPaginatedList<Member>(args.paginationOpts);
     }
-    await requireTenantMembership(ctx, userId, args.organizationId);
-    try {
-      await tenantsClient.requireOperation(
-        ctx,
-        userId,
-        'listMembers',
-        orgScope(args.organizationId)
-      );
-    } catch {
-      return guestPaginatedList<Member>(args.paginationOpts);
+    if (!(await isActingAsPlatformAdmin(ctx))) {
+      await requireTenantMembership(ctx, userId, args.organizationId);
+      try {
+        await tenantsClient.requireOperation(
+          ctx,
+          userId,
+          'listMembers',
+          orgScope(args.organizationId)
+        );
+      } catch {
+        return guestPaginatedList<Member>(args.paginationOpts);
+      }
     }
 
     const result = await tenantsClient.listMembers(ctx, args.organizationId, {

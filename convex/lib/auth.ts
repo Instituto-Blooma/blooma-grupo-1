@@ -97,6 +97,22 @@ export async function isPlatformAdmin(ctx: QueryCtx | MutationCtx, userId: strin
   return authz.can(ctx, userId, 'platform:manageAllOrgs');
 }
 
+/**
+ * True when the signed-in account is a platform admin and is not impersonating
+ * someone else. Impersonation should keep the hospital list scoped to that person.
+ */
+export async function isActingAsPlatformAdmin(ctx: QueryCtx | MutationCtx): Promise<boolean> {
+  const authUserId = await getAuthUserId(ctx);
+  if (!authUserId) {
+    return false;
+  }
+  const actingUserId = await resolveActingUserId(ctx);
+  if (actingUserId !== authUserId) {
+    return false;
+  }
+  return await isPlatformAdmin(ctx, authUserId);
+}
+
 export async function requirePlatformAdmin(ctx: QueryCtx | MutationCtx, userId: string) {
   if (!(await isPlatformAdmin(ctx, userId))) {
     throw new Error('Acesso restrito à administração da plataforma');
