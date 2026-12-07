@@ -9,6 +9,7 @@ import {
   Plus,
   Trash2,
   Truck,
+  X,
   XCircle,
 } from 'lucide-react';
 import { api } from '../../../../convex/_generated/api';
@@ -679,7 +680,7 @@ const PROGRESS_STEPS: ReadonlyArray<RequestStatus> = [
 ];
 
 function DeliveryProgress({ status }: { readonly status: RequestStatus }) {
-  if (status === 'recusado') {
+  if (status === 'recusado' || status === 'cancelado') {
     return <StatusBadge status={status} />;
   }
   const reached = PROGRESS_STEPS.indexOf(status);
@@ -738,6 +739,42 @@ function run(action: Promise<unknown>, success: string) {
  * where each one is. Nursing confirms receipt and marks rejections as seen; the pharmacy view
  * (`mode="farmacia"`) is read-only.
  */
+/** "Cancelar solicitação", with a confirmation step so it is not cancelled by accident. */
+function CancelRequestButton({ onConfirm }: { readonly onConfirm: () => void }) {
+  const [isConfirming, setIsConfirming] = useState(false);
+  if (isConfirming) {
+    return (
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="text-sm font-medium">Cancelar esta solicitação?</span>
+        <Button variant="ghost" onClick={() => setIsConfirming(false)}>
+          Voltar
+        </Button>
+        <Button
+          variant="destructive"
+          onClick={() => {
+            setIsConfirming(false);
+            onConfirm();
+          }}
+          data-testid="confirm-cancel-request"
+        >
+          Sim, cancelar
+        </Button>
+      </div>
+    );
+  }
+  return (
+    <Button
+      variant="outline"
+      className="border-2"
+      onClick={() => setIsConfirming(true)}
+      data-testid="cancel-request"
+    >
+      <X className="mr-2 h-4 w-4" />
+      Cancelar solicitação
+    </Button>
+  );
+}
+
 /** "Confirmar recebimento" or "Reportar erro na entrega" for a medication marked as sent. */
 function SentItemActions({
   item,
@@ -839,6 +876,7 @@ export function TrackDeliveries({
   const confirmReceived = useMutation(api.medications.confirmReceived);
   const acknowledgeRefusal = useMutation(api.medications.acknowledgeRefusal);
   const reportDeliveryError = useMutation(api.medications.reportDeliveryError);
+  const cancelRequest = useMutation(api.medications.cancelRequest);
   const isNursing = mode === 'enfermagem';
 
   // A prescription is shown while any of its medications still needs attention: in progress,
@@ -886,6 +924,18 @@ export function TrackDeliveries({
                         run(
                           reportDeliveryError({ organizationId, requestId: item._id, reason }),
                           `${item.medication}: erro reportado, voltou para o topo da fila da farmácia`
+                        )
+                      }
+                    />
+                  );
+                }
+                if (item.status === 'solicitado') {
+                  return (
+                    <CancelRequestButton
+                      onConfirm={() =>
+                        run(
+                          cancelRequest({ organizationId, requestId: item._id }),
+                          `${item.medication}: solicitação cancelada`
                         )
                       }
                     />

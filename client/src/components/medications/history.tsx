@@ -40,6 +40,9 @@ function timelineFor(request: MedicationRequest): TimelineStep[] {
   if (request.refusedAt) {
     steps.push({ label: 'Rejeitado', at: request.refusedAt, kind: 'rejeitado' });
   }
+  if (request.cancelledAt) {
+    steps.push({ label: 'Cancelado', at: request.cancelledAt, kind: 'rejeitado' });
+  }
   return steps.toSorted((left, right) => left.at - right.at);
 }
 
@@ -52,7 +55,7 @@ function HistoryItem({
 }) {
   const steps = timelineFor(request);
   const last = steps.at(-1);
-  const refused = request.status === 'recusado';
+  const refused = request.status === 'recusado' || request.status === 'cancelado';
 
   return (
     <li className="rounded-lg border bg-card p-4" data-testid="history-item">
@@ -71,7 +74,13 @@ function HistoryItem({
         </div>
         {last ? (
           <div className="text-right text-sm">
-            <p className="text-muted-foreground">{refused ? 'Rejeitado em' : 'Tempo total'}</p>
+            <p className="text-muted-foreground">
+              {request.status === 'cancelado'
+                ? 'Cancelado em'
+                : refused
+                  ? 'Rejeitado em'
+                  : 'Tempo total'}
+            </p>
             <p className="font-semibold">
               {refused ? formatDateTime(last.at, now) : formatDuration(request.createdAt, last.at)}
             </p>
@@ -166,7 +175,8 @@ export function RequestHistory({
     .filter((request) => isFinishedStatus(request.status) && matchesBedFilter(request, filter))
     .toSorted((left, right) => right.updatedAt - left.updatedAt);
   const delivered = finished.filter((request) => request.status === 'recebido').length;
-  const refused = finished.length - delivered;
+  const cancelled = finished.filter((request) => request.status === 'cancelado').length;
+  const refused = finished.length - delivered - cancelled;
 
   return (
     <div className="space-y-6">
@@ -183,6 +193,12 @@ export function RequestHistory({
             <span className="flex items-center gap-1">
               <XCircle className="h-4 w-4 text-red-600" /> {refused} rejeitadas
             </span>
+            {cancelled > 0 ? (
+              <span className="flex items-center gap-1">
+                <XCircle className="h-4 w-4 text-zinc-500" /> {cancelled}{' '}
+                {cancelled === 1 ? 'cancelada' : 'canceladas'}
+              </span>
+            ) : null}
           </span>
         </h3>
 

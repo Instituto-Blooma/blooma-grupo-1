@@ -119,7 +119,8 @@ const schema = defineSchema({
       v.literal('em_separacao'),
       v.literal('enviado'),
       v.literal('recebido'),
-      v.literal('recusado')
+      v.literal('recusado'),
+      v.literal('cancelado')
     ),
     refusalReason: v.optional(v.string()),
     // When nursing clicked "Ciente" on a rejected request; until then it stays in
@@ -154,6 +155,8 @@ const schema = defineSchema({
     sentAt: v.optional(v.number()),
     receivedAt: v.optional(v.number()),
     refusedAt: v.optional(v.number()),
+    // When nursing cancelled the request ("Cancelar solicitação"), before the pharmacy accepted it.
+    cancelledAt: v.optional(v.number()),
   })
     .index('by_org_and_urgencyRank', ['organizationId', 'urgencyRank'])
     .index('by_org_and_bed', ['organizationId', 'bedId'])

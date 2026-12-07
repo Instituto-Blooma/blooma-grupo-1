@@ -72,6 +72,7 @@ export type MedicationRequest = {
   sentAt: number | null;
   receivedAt: number | null;
   refusedAt: number | null;
+  cancelledAt: number | null;
 };
 
 export const URGENCY_STYLE: Record<Urgency, { badge: string; dot: string; ring: string }> = {
@@ -101,6 +102,7 @@ export const STATUS_STYLE: Record<RequestStatus, string> = {
   enviado: 'bg-violet-100 text-violet-800 dark:bg-violet-950 dark:text-violet-200',
   recebido: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200',
   recusado: 'bg-red-100 text-red-800 dark:bg-red-950 dark:text-red-200',
+  cancelado: 'bg-zinc-200 text-zinc-800 dark:bg-zinc-800 dark:text-zinc-100',
 };
 
 export type DeliveryError = {

@@ -40,7 +40,13 @@ export const URGENCY_LABEL: Record<Urgency, string> = {
   rotina: 'Rotina',
 };
 
-export type RequestStatus = 'solicitado' | 'em_separacao' | 'enviado' | 'recebido' | 'recusado';
+export type RequestStatus =
+  | 'solicitado'
+  | 'em_separacao'
+  | 'enviado'
+  | 'recebido'
+  | 'recusado'
+  | 'cancelado';
 
 export const STATUS_LABEL: Record<RequestStatus, string> = {
   solicitado: 'Solicitado',
@@ -48,6 +54,7 @@ export const STATUS_LABEL: Record<RequestStatus, string> = {
   enviado: 'Enviado',
   recebido: 'Recebido',
   recusado: 'Rejeitado',
+  cancelado: 'Cancelado',
 };
 
 export const REFUSAL_REASONS = [
@@ -70,5 +77,5 @@ export const DELIVERY_ERROR_REASONS = [
 export const MAX_DEVICE_ID_LENGTH = 64;
 
 export function isFinishedStatus(status: RequestStatus) {
-  return status === 'recebido' || status === 'recusado';
+  return status === 'recebido' || status === 'recusado' || status === 'cancelado';
 }

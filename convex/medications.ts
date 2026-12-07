@@ -146,6 +146,7 @@ export const listRequests = query({
       sentAt: request.sentAt ?? null,
       receivedAt: request.receivedAt ?? null,
       refusedAt: request.refusedAt ?? null,
+      cancelledAt: request.cancelledAt ?? null,
     }));
   },
 });
@@ -556,6 +557,30 @@ export const confirmReceived = mutation({
     await ctx.db.patch('medicationRequests', requestId, {
       status: 'recebido',
       receivedAt: now,
+      updatedAt: now,
+    });
+    return null;
+  },
+});
+
+/**
+ * Enfermagem: "Cancelar solicitação", only while the pharmacy has not accepted it yet
+ * ("Solicitado"). It leaves the pharmacy queue and stays in the Histórico as "Cancelado".
+ */
+export const cancelRequest = mutation({
+  args: transitionArgs,
+  handler: async (ctx, { organizationId, requestId }) => {
+    await loadRequestForTransition(
+      ctx,
+      organizationId,
+      requestId,
+      ['solicitado'],
+      'Só é possível cancelar antes de a farmácia aceitar a solicitação'
+    );
+    const now = Date.now();
+    await ctx.db.patch('medicationRequests', requestId, {
+      status: 'cancelado',
+      cancelledAt: now,
       updatedAt: now,
     });
     return null;
