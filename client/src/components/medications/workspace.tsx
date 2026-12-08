@@ -36,7 +36,10 @@ export function HospitalHome({
     <div className="mx-auto flex max-w-3xl flex-col items-center gap-10 py-10 text-center">
       <div className="space-y-3">
         <h1 className="flex justify-center">
-          <MedBridgeWordmark sizeClassName="h-16 sm:h-24" />
+          <MedBridgeWordmark
+            sizeClassName="h-16 sm:h-24"
+            textSizeClassName="text-6xl sm:text-8xl"
+          />
         </h1>
         <p className="text-xl font-semibold">{hospitalName}</p>
       </div>

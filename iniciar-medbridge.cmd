@@ -1,8 +1,8 @@
 @echo off
-rem Abre o MedBridge (servidor local + site) numa janela propria do Windows.
+rem Abre o IstmoMed (servidor local + site) numa janela propria do Windows.
 rem De dois cliques neste arquivo. Deixe a janela aberta enquanto usar o site;
-rem fechar a janela desliga o MedBridge.
-title MedBridge - deixe esta janela aberta
+rem fechar a janela desliga o IstmoMed.
+title IstmoMed - deixe esta janela aberta
 cd /d "%~dp0"
 
 where pnpm >nul 2>nul
@@ -15,7 +15,7 @@ if errorlevel 1 (
 )
 
 echo.
-echo  Iniciando o MedBridge... isso leva cerca de 1 minuto.
+echo  Iniciando o IstmoMed... isso leva cerca de 1 minuto.
 echo  O navegador abre sozinho em http://localhost:5173 quando estiver pronto.
 echo  Para desligar, feche esta janela.
 echo.
@@ -26,5 +26,5 @@ start "" /min powershell -NoProfile -WindowStyle Hidden -Command "for ($i = 0; $
 call pnpm run dev:all
 
 echo.
-echo  O MedBridge foi desligado.
+echo  O IstmoMed foi desligado.
 pause

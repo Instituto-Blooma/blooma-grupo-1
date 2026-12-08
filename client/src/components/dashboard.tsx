@@ -191,7 +191,7 @@ export function Dashboard() {
       <footer className="border-t py-4">
         <div className="container px-4 md:px-6">
           <p className="text-center text-sm text-muted-foreground">
-            MedBridge · Solicitação de medicamentos entre enfermagem e farmácia
+            IstmoMed · Solicitação de medicamentos entre enfermagem e farmácia
           </p>
         </div>
       </footer>
