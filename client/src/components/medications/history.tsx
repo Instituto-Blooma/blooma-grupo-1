@@ -4,6 +4,7 @@ import { cn } from '@/lib/utils';
 import {
   StatusBadge,
   UrgencyBadge,
+  UrgencyReason,
   formatDateTime,
   formatDuration,
   formatLocation,
@@ -132,6 +133,7 @@ function HistoryItem({
           Aceito na farmácia por {acceptedByLabel(request)}
         </p>
       ) : null}
+      <UrgencyReason reason={request.urgencyReason} className="mt-1" />
       {prescriptionLabel(request) ? (
         <p className="mt-1 text-sm text-muted-foreground">
           Receita (controlado): {prescriptionLabel(request)}

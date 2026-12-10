@@ -125,6 +125,7 @@ export const listRequests = query({
       dose: request.dose,
       route: request.route,
       urgency: request.urgency,
+      urgencyReason: request.urgencyReason ?? null,
       notes: request.notes ?? null,
       deadline: request.deadline ?? null,
       status: request.status,
@@ -172,6 +173,8 @@ const itemValidator = v.object({
   dose: v.string(),
   route: v.string(),
   urgency: urgencyValidator,
+  // Required when urgency is "urgente".
+  urgencyReason: v.optional(v.string()),
   notes: v.optional(v.string()),
   deadline: v.optional(v.number()),
   // Only used (and then required) when the medication is controlled.
@@ -207,6 +210,14 @@ function cleanItem(item: typeof itemValidator.type, position: number, total: num
   if (item.deadline !== undefined && !Number.isFinite(item.deadline)) {
     throw new Error(`Data e horário limite inválidos${label}`);
   }
+  const urgencyReason =
+    item.urgency === 'urgente'
+      ? cleanIdentification(
+          item.urgencyReason ?? '',
+          'Justificativa da urgência',
+          `Informe por que o medicamento é urgente${label}`
+        )
+      : undefined;
   const controlled = findControlledSubstance(medication);
   const prescription = controlled
     ? {
@@ -232,6 +243,7 @@ function cleanItem(item: typeof itemValidator.type, position: number, total: num
     medication,
     concentration,
     dose,
+    urgencyReason,
     notes: notes ? notes : undefined,
     controlledList: controlled?.list,
     ...prescription,
@@ -307,6 +319,7 @@ export const createPrescription = mutation({
         route: item.route,
         urgency: item.urgency,
         urgencyRank: URGENCY_RANK[item.urgency],
+        urgencyReason: item.urgencyReason,
         notes: item.notes,
         deadline: item.deadline,
         controlledList: item.controlledList,

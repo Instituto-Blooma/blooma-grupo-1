@@ -28,6 +28,7 @@ import {
   StatusBadge,
   URGENCY_STYLE,
   UrgencyBadge,
+  UrgencyReason,
   errorMessage,
   formatElapsed,
   formatLocation,
@@ -373,6 +374,7 @@ function SheetItem({
         <StatusBadge status={item.status} />
         {item.refrigerated ? <RefrigeratedBadge /> : null}
       </div>
+      <UrgencyReason reason={item.urgencyReason} />
       <DeliveryErrorNotice request={item} now={now} />
       <dl className="divide-y rounded-lg border">
         {fields.map((field) => (

@@ -65,6 +65,17 @@ export const REFUSAL_REASONS = [
   'Receita inadequada',
 ] as const;
 
+/** Why a medication is marked "Urgente" (required, so not everything ends up urgent). */
+export const URGENCY_REASONS = [
+  'Paciente instável / piora do quadro',
+  'Dor intensa',
+  'Parada ou emergência',
+  'Início imediato prescrito pelo médico',
+] as const;
+
+/** Extra choice that asks for a short text instead of a listed reason. */
+export const URGENCY_OTHER_REASON = 'Outro';
+
 export const DELIVERY_ERROR_REASONS = [
   'Medicamento errado',
   'Dose ou concentração errada',

@@ -24,6 +24,8 @@ type DemoRequest = {
   dose: string;
   route: string;
   urgency: Urgency;
+  /** Required justification when urgency is "urgente". */
+  urgencyReason?: string;
   status: RequestStatus;
   minutesAgo: number;
   notes?: string;
@@ -111,6 +113,7 @@ export const DEMO_HOSPITALS: ReadonlyArray<DemoHospital> = [
         dose: '4 mg/4 ml',
         route: 'Intravenosa',
         urgency: 'urgente',
+        urgencyReason: 'Paciente instável / piora do quadro',
         status: 'solicitado',
         minutesAgo: 6,
         deadlineInMinutes: 15,
@@ -151,6 +154,7 @@ export const DEMO_HOSPITALS: ReadonlyArray<DemoHospital> = [
         dose: '1 g',
         route: 'Intravenosa',
         urgency: 'urgente',
+        urgencyReason: 'Dor intensa',
         status: 'em_separacao',
         minutesAgo: 14,
       },
@@ -259,6 +263,7 @@ export const DEMO_HOSPITALS: ReadonlyArray<DemoHospital> = [
         dose: '100 mcg/jato',
         route: 'Inalatória',
         urgency: 'urgente',
+        urgencyReason: 'Parada ou emergência',
         status: 'solicitado',
         minutesAgo: 9,
         deadlineInMinutes: 10,
@@ -421,6 +426,7 @@ async function seedHospitalStructure(
       route: request.route,
       urgency: request.urgency,
       urgencyRank: URGENCY_RANK[request.urgency],
+      urgencyReason: request.urgencyReason,
       notes: request.notes,
       deadline:
         request.deadlineInMinutes === undefined

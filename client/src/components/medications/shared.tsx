@@ -62,6 +62,8 @@ export type MedicationRequest = {
   dose: string;
   route: string;
   urgency: Urgency;
+  /** Why nursing marked it "Urgente". */
+  urgencyReason: string | null;
   notes: string | null;
   deadline: number | null;
   status: RequestStatus;
@@ -161,6 +163,22 @@ export function UrgencyBadge({ urgency }: { readonly urgency: Urgency }) {
       <span className={cn('h-2 w-2 rounded-full', URGENCY_STYLE[urgency].dot)} />
       {URGENCY_LABEL[urgency]}
     </span>
+  );
+}
+
+/** "Motivo da urgência" given by nursing when the medication was marked Urgente. */
+export function UrgencyReason({
+  reason,
+  className,
+}: {
+  readonly reason: string | null;
+  readonly className?: string;
+}) {
+  if (!reason) return null;
+  return (
+    <p className={cn('text-sm font-medium text-red-700 dark:text-red-300', className)}>
+      Motivo da urgência: {reason}
+    </p>
   );
 }
 

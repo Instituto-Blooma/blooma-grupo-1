@@ -20,6 +20,8 @@ import {
   PHARMACEUTICAL_FORMS,
   STATUS_LABEL,
   URGENCY_LABEL,
+  URGENCY_OTHER_REASON,
+  URGENCY_REASONS,
   isFinishedStatus,
   type RequestStatus,
   type Urgency,
@@ -44,6 +46,7 @@ import {
   RefrigeratedBadge,
   StatusBadge,
   URGENCY_STYLE,
+  UrgencyReason,
   acceptedByLabel,
   UrgencyBadge,
   errorMessage,
@@ -153,6 +156,10 @@ type ItemState = {
   route: string;
   quantity: string;
   urgency: Urgency | null;
+  /** Chosen reason for "Urgente" (one of URGENCY_REASONS or "Outro"). */
+  urgencyReason: string;
+  /** Short text when the reason is "Outro". */
+  urgencyOther: string;
   /** Value of the datetime-local input ("2026-11-20T14:30"), or '' for "sem prazo". */
   deadline: string;
   notes: string;
@@ -174,6 +181,8 @@ function emptyItem(): ItemState {
     route: '',
     quantity: '1',
     urgency: null,
+    urgencyReason: '',
+    urgencyOther: '',
     deadline: '',
     notes: '',
   };
@@ -217,10 +226,18 @@ function missingInItem(item: ItemState) {
   if (!item.route) missing.push('via de administração');
   if (!Number.isInteger(quantity) || quantity < 1) missing.push('quantidade');
   if (!item.urgency) missing.push('urgência');
+  if (item.urgency === 'urgente' && !urgencyReasonText(item)) missing.push('motivo da urgência');
   if (item.deadline && Number.isNaN(new Date(item.deadline).getTime())) {
     missing.push('data e horário válidos');
   }
   return missing;
+}
+
+/** Justification sent for an "Urgente" medication ('' when not chosen yet). */
+function urgencyReasonText(item: ItemState) {
+  return item.urgencyReason === URGENCY_OTHER_REASON
+    ? item.urgencyOther.trim()
+    : item.urgencyReason;
 }
 
 function isDeadlineInPast(item: ItemState) {
@@ -389,6 +406,40 @@ function MedicationFields({
         </RadioGroup>
       </Field>
 
+      {item.urgency === 'urgente' ? (
+        <div className="space-y-3 rounded-lg border-2 border-red-300 p-3 dark:border-red-900">
+          <Label className="text-base">Por que é urgente?</Label>
+          <div className="flex flex-wrap gap-2">
+            {[...URGENCY_REASONS, URGENCY_OTHER_REASON].map((option) => (
+              <button
+                key={option}
+                type="button"
+                aria-pressed={item.urgencyReason === option}
+                onClick={() => onChange('urgencyReason', option)}
+                className={cn(
+                  'rounded-full border px-3 py-1 text-sm transition-colors',
+                  item.urgencyReason === option
+                    ? 'border-red-500 bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200'
+                    : 'hover:bg-muted'
+                )}
+              >
+                {option}
+              </button>
+            ))}
+          </div>
+          {item.urgencyReason === URGENCY_OTHER_REASON ? (
+            <Input
+              className="h-11"
+              maxLength={80}
+              value={item.urgencyOther}
+              onChange={(event) => onChange('urgencyOther', event.target.value)}
+              placeholder="Escreva o motivo"
+              aria-label="Motivo da urgência"
+            />
+          ) : null}
+        </div>
+      ) : null}
+
       <Field id={`${idPrefix}-prazo`} label="Data e horário limite" optional>
         <div className="flex flex-wrap gap-2">
           <Input
@@ -494,6 +545,7 @@ export function PrescriptionForm({
           route: item.route,
           quantity: Number(item.quantity),
           urgency: item.urgency ?? 'rotina',
+          urgencyReason: item.urgency === 'urgente' ? urgencyReasonText(item) : undefined,
           deadline: item.deadline ? new Date(item.deadline).getTime() : undefined,
           notes: item.notes.trim() ? item.notes : undefined,
           prescription: findControlledSubstance(item.medication)
@@ -1035,6 +1087,7 @@ export function PrescriptionCard({
                   </span>
                 ) : null}
               </div>
+              <UrgencyReason reason={item.urgencyReason} />
               <p className="text-sm text-muted-foreground">
                 {medicationSummary(item)} · {item.quantity}{' '}
                 {item.quantity === 1 ? 'unidade' : 'unidades'}

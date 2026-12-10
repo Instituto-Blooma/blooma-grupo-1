@@ -105,6 +105,8 @@ const schema = defineSchema({
     urgency: v.union(v.literal('urgente'), v.literal('prioritario'), v.literal('rotina')),
     // 0 = urgente, 1 = prioritario, 2 = rotina; drives the pharmacy queue order.
     urgencyRank: v.number(),
+    // Required justification when urgency is "urgente".
+    urgencyReason: v.optional(v.string()),
     notes: v.optional(v.string()),
     // Controlled medication (Portaria 344): list it belongs to ("B1", "C1"...) and the
     // prescription data nursing must fill in before the request is accepted.
