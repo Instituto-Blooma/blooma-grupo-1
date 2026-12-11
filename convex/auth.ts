@@ -3,9 +3,10 @@ import type { MutationCtx } from './_generated/server';
 import { createOrUpdateOAuthUser } from './lib/auth';
 import { createGoogleProvider } from './lib/googleProvider';
 import { createTestLoginProvider } from './lib/testLoginProvider';
+import { createVisitorProvider } from './lib/visitorProvider';
 
 function createAuthProviders(): AuthProviderConfig[] {
-  const providers: AuthProviderConfig[] = [createGoogleProvider()];
+  const providers: AuthProviderConfig[] = [createGoogleProvider(), createVisitorProvider()];
   if (process.env.E2E_AUTH_SECRET?.trim()) {
     providers.push(createTestLoginProvider());
   }

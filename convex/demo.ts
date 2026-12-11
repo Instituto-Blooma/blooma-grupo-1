@@ -317,7 +317,7 @@ async function clearHospitalStructure(ctx: MutationCtx, organizationId: string) 
   }
 }
 
-async function seedHospitalStructure(
+export async function seedHospitalStructure(
   ctx: MutationCtx,
   organizationId: string,
   hospital: DemoHospital,

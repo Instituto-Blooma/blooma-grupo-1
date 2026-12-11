@@ -18,6 +18,7 @@ import type * as emails from "../emails.js";
 import type * as files from "../files.js";
 import type * as hospitalStructure from "../hospitalStructure.js";
 import type * as http from "../http.js";
+import type * as lib_allOrganizations from "../lib/allOrganizations.js";
 import type * as lib_auth from "../lib/auth.js";
 import type * as lib_collabAccess from "../lib/collabAccess.js";
 import type * as lib_collabIds from "../lib/collabIds.js";
@@ -34,6 +35,7 @@ import type * as lib_succession from "../lib/succession.js";
 import type * as lib_tenantsClient from "../lib/tenantsClient.js";
 import type * as lib_testLoginProvider from "../lib/testLoginProvider.js";
 import type * as lib_users from "../lib/users.js";
+import type * as lib_visitorProvider from "../lib/visitorProvider.js";
 import type * as medications from "../medications.js";
 import type * as onboarding from "../onboarding.js";
 import type * as platform from "../platform.js";
@@ -41,6 +43,7 @@ import type * as tenants from "../tenants.js";
 import type * as testing_e2e from "../testing/e2e.js";
 import type * as todos from "../todos.js";
 import type * as users from "../users.js";
+import type * as visitor from "../visitor.js";
 
 import type {
   ApiFromModules,
@@ -59,6 +62,7 @@ declare const fullApi: ApiFromModules<{
   files: typeof files;
   hospitalStructure: typeof hospitalStructure;
   http: typeof http;
+  "lib/allOrganizations": typeof lib_allOrganizations;
   "lib/auth": typeof lib_auth;
   "lib/collabAccess": typeof lib_collabAccess;
   "lib/collabIds": typeof lib_collabIds;
@@ -75,6 +79,7 @@ declare const fullApi: ApiFromModules<{
   "lib/tenantsClient": typeof lib_tenantsClient;
   "lib/testLoginProvider": typeof lib_testLoginProvider;
   "lib/users": typeof lib_users;
+  "lib/visitorProvider": typeof lib_visitorProvider;
   medications: typeof medications;
   onboarding: typeof onboarding;
   platform: typeof platform;
@@ -82,6 +87,7 @@ declare const fullApi: ApiFromModules<{
   "testing/e2e": typeof testing_e2e;
   todos: typeof todos;
   users: typeof users;
+  visitor: typeof visitor;
 }>;
 
 /**

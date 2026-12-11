@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useAuthActions } from '@convex-dev/auth/react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -43,6 +43,29 @@ export function AuthForm() {
     }
   };
 
+  // "Testar o IstmoMed": enters the test hospital without Google (QR Code of the pitch).
+  const handleVisitorSignIn = async () => {
+    setIsLoading(true);
+    try {
+      await signIn('visitante', {});
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : 'Não foi possível abrir o teste');
+      setIsLoading(false);
+    }
+  };
+
+  // The QR Code opens "/?testar" and goes straight in.
+  const autoStarted = useRef(false);
+  useEffect(() => {
+    if (autoStarted.current) return;
+    const params = new URLSearchParams(window.location.search);
+    // Opening "/?testar" while signed out lands on "/login?redirect=/?testar".
+    if (params.has('testar') || params.get('redirect')?.includes('testar')) {
+      autoStarted.current = true;
+      void handleVisitorSignIn();
+    }
+  });
+
   return (
     <Card className="w-full max-w-md mx-auto">
       <CardHeader className="space-y-4">
@@ -62,6 +85,20 @@ export function AuthForm() {
         >
           {isLoading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <GoogleMark />}
           Entrar com o Google
+        </Button>
+        <div className="flex items-center gap-3 text-sm text-muted-foreground">
+          <span className="h-px flex-1 bg-border" />
+          ou
+          <span className="h-px flex-1 bg-border" />
+        </div>
+        <Button
+          type="button"
+          variant="outline"
+          className="w-full"
+          onClick={handleVisitorSignIn}
+          disabled={isLoading}
+        >
+          Testar o IstmoMed sem login
         </Button>
       </CardContent>
     </Card>
